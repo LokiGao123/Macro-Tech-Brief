@@ -1,0 +1,86 @@
+{
+  "date": "2026-12-01",
+  "edition": "专题样刊",
+  "title": "当 AI 更省电，电网为何更忙？",
+  "intro": "从一次请求到一座机房，算力增长要跨过四道关：用户会多用多少、企业敢提前投多少、芯片能否按时到货，以及机房能怎样把热量带走。",
+  "cards": [
+    {
+      "title": "效率提高之后，谁用掉了省下的电？",
+      "category": "前沿科技",
+      "fact": "国际能源署估计，2025 年全球数据中心用电量增长 17%，其中以 AI 为主的数据中心用电量增长 50%。",
+      "concepts": "反弹效应（Rebound effect） · 需求弹性（Elasticity of demand）",
+      "mechanism": "同一种任务越省电，完成它的成本就越低。若降价吸引了更多用户，或者用户从短文本转向视频生成，新增请求和更重的任务就可能抵消单次节省的电量。两个增速描述的是不同范围的数据中心，单靠它们无法判定降价贡献了多少需求。",
+      "impact": "短期内，已有电网接入容量的机房更容易承接新增业务。长期看，扩建线路能缓解拥堵；若新增用电集中在少数时段，全年电量增长仍可能掩盖局部峰值压力。",
+      "chain": "任务成本下降 → 请求数量或任务复杂度上升 → 局部电力和散热需求增加",
+      "question": "如果你运营一座接近用电上限的机房，会把效率提升换成更多订单，还是留出容量应付高峰，即使这会牺牲当期收入？",
+      "source": {
+        "name": "国际能源署",
+        "title": "Key Questions on Energy and AI",
+        "date": "2026-04-16",
+        "url": "https://www.iea.org/reports/key-questions-on-energy-and-ai/executive-summary"
+      },
+      "chart": {
+        "title": "2025 年全球数据中心用电量同比增速",
+        "values": [
+          [
+            "全部数据中心",
+            17
+          ],
+          [
+            "以 AI 为主的数据中心",
+            50
+          ]
+        ],
+        "unit": "%"
+      }
+    },
+    {
+      "title": "微软为何在客户下单前就建机房？",
+      "category": "商业博弈",
+      "fact": "微软在 2025 年 1 月表示，预计其 2025 财年将在全球投入约 800 亿美元建设支持 AI 的数据中心。",
+      "concepts": "资本支出（Capital expenditure） · 产能利用率（Capacity utilisation）",
+      "mechanism": "机房建设周期长，等到订单确定再开工可能错失客户。提前建设让云平台有容量接单，也意味着折旧和维护开支会先于收入到来。",
+      "impact": "若订单持续增加，更多客户可以分摊同一座机房的固定成本。若需求低于预期，降价招揽业务又会压缩每个计算小时的利润。",
+      "chain": "提前投入 → 可售算力增加 → 利用率影响单位成本",
+      "question": "作为云平台财务负责人，你会提前建完园区争取大客户，还是等客户签下最低用量后再动工？",
+      "source": {
+        "name": "微软",
+        "title": "The golden opportunity for American AI",
+        "date": "2025-01-03",
+        "url": "https://blogs.microsoft.com/on-the-issues/2025/01/03/the-golden-opportunity-for-american-ai/"
+      }
+    },
+    {
+      "title": "一块内存怎样推迟整座机房投产？",
+      "category": "前沿科技",
+      "fact": "国际能源署在 2026 年 4 月报告中指出，AI 芯片所需的高带宽内存出现短缺，当时预计短缺至少持续到 2027 年底。",
+      "concepts": "互补品（Complementary goods） · 供给瓶颈（Supply bottleneck）",
+      "mechanism": "加速器需要高带宽内存持续供给数据。即使厂房和供电已到位，缺少配套内存也可能使服务器无法按原计划交付。",
+      "impact": "有现货的供应商短期议价能力更强。若内存产能提前释放，交付压力可能转移到封装或机房接电环节。",
+      "chain": "内存缺货 → 加速器交期拉长 → 新机房开始计费的时间推迟",
+      "question": "你会加价提前锁定内存，还是接受延期、把现金留给下一代设备？",
+      "source": {
+        "name": "国际能源署",
+        "title": "Key Questions on Energy and AI",
+        "date": "2026-04-16",
+        "url": "https://www.iea.org/reports/key-questions-on-energy-and-ai/executive-summary"
+      }
+    },
+    {
+      "title": "机房少用水，热量去了哪里？",
+      "category": "前沿科技",
+      "fact": "微软在 2024 年 12 月披露其闭环冷却设计，预计每座采用该设计的数据中心每年可减少超过 1.25 亿升冷却用水。",
+      "concepts": "资源替代（Resource substitution） · 外部成本（External cost）",
+      "mechanism": "水在芯片和冷却设备间循环，把热量带出机架，减少通过蒸发带走热量所需的补水。评估方案时，还要计入冷却设备耗电。",
+      "impact": "缺水地区的居民和其他用水户可能受益。若当地尖峰时段电力紧张，需要把节水收益与额外散热用电放在同一时段比较。",
+      "chain": "闭环循环 → 蒸发补水减少 → 机房对当地水源的需求下降",
+      "question": "如果场址夏季同时缺水缺电，你会为闭环设备增加供电预算，还是为高温天设置算力上限？",
+      "source": {
+        "name": "微软",
+        "title": "Next-generation datacenters consume zero water for cooling",
+        "date": "2024-12-09",
+        "url": "https://www.microsoft.com/en-us/microsoft-cloud/blog/2024/12/09/sustainable-by-design-next-generation-datacenters-consume-zero-water-for-cooling/"
+      }
+    }
+  ]
+}

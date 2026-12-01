@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>宏观与科技简报 · Macro &amp; Tech Brief</title>
+<style>
+:root{color-scheme:light;--ink:#102f32;--teal:#07665e;--line:#cbd8d4}*{box-sizing:border-box}body{margin:0;background:#fbfcf9;color:var(--ink);font:1rem/1.8 "PingFang SC","Microsoft YaHei",sans-serif}main,.mast>div{max-width:1120px;margin:auto;padding:0 clamp(18px,5vw,64px)}.mast{border-top:6px solid var(--teal);border-bottom:1px solid var(--line)}.mast>div,nav,.tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.mast h1{font:700 1.4rem/1.45 "Songti SC",serif}.brand{font:italic 1.2rem Georgia,serif;color:var(--teal)}nav{padding:20px 0;border-bottom:1px solid var(--line)}button,select,.download{border:1px solid #98afa8;border-radius:4px;padding:7px 11px;background:transparent;color:var(--ink);font:inherit;font-size:.9rem;cursor:pointer}.download{text-decoration:none}button{background:var(--ink);color:white}header{padding:clamp(32px,6vw,70px) 0 36px;border-bottom:3px solid var(--ink)}small,time{font:.85rem/1.65 system-ui;color:var(--teal)}h2,h3{font-family:"Songti SC","Noto Serif CJK SC",serif;text-wrap:balance}h2{font-size:clamp(2.1rem,5vw,3.9rem);line-height:1.24;margin:16px 0;letter-spacing:-.04em}header p{max-width:42em;font-size:1.12rem;color:#47605e}article{display:grid;grid-template-columns:minmax(0,2fr) minmax(210px,1fr);gap:clamp(24px,5vw,60px);padding:34px 0 48px;border-bottom:1px solid var(--line)}h3{font-size:1.75rem;line-height:1.45;margin:7px 0}p{margin:8px 0}h4{margin:0;font-size:.94rem;color:var(--teal)}section{margin-top:22px}.fact{font-size:1.08rem}aside{align-self:start;background:#eaf2ee;border-top:3px solid var(--teal);padding:22px;display:grid;gap:6px}a{color:var(--teal);text-underline-offset:3px}figure{margin:18px 0 0;padding-top:18px;border-top:1px solid #bbcec6}figcaption{font-weight:650}.row{display:grid;grid-template-columns:1fr auto;margin-top:15px;font-size:.88rem}.row meter{grid-column:1/-1;width:100%;height:14px;accent-color:var(--teal)}[hidden]{display:none!important}footer{padding:24px 0;color:#47605e;font-size:.85rem}#status:empty{display:none}@media(max-width:700px){article{grid-template-columns:1fr}.mast .brand{font-size:1rem}.tools{justify-content:flex-start}header{padding-top:30px}}
+</style></head><body><div class="mast"><div><h1>宏观与科技简报</h1><span class="brand" lang="en">Macro &amp; Tech Brief</span></div></div><main>
+<nav aria-label="简报工具"><label>期刊 <select id="edition">@@OPTIONS@@</select></label><div class="tools"><select aria-label="按主题筛选" id="category"></select><button type="button" id="copy">复制本期 Markdown</button><a class="download" id="download" download>下载本期</a></div></nav><p id="status" role="status"></p>@@PANELS@@<footer>宏观与科技简报 · Macro &amp; Tech Brief</footer></main>
+<script type="application/json" id="notes">@@NOTES@@</script><script>
+const notes = JSON.parse(document.querySelector('#notes').textContent);
+const edition = document.querySelector('#edition'), category = document.querySelector('#category'), statusLine = document.querySelector('#status');
+function showIssue(){
+  const day = edition.value;
+  for(const panel of document.querySelectorAll('.issue')) panel.hidden = panel.id !== 'd'+day;
+  const cards = [...document.querySelectorAll('#d'+day+' article')];
+  category.replaceChildren(new Option('全部主题',''));
+  for(const name of new Set(cards.map(c=>c.dataset.category))) category.add(new Option(name,name));
+  category.onchange = ()=>cards.forEach(c=>c.hidden = !!category.value && c.dataset.category !== category.value);
+  category.onchange();
+  document.querySelector('#download').href = 'notes/'+day+'.md';
+  statusLine.textContent = '';
+}
+edition.onchange = showIssue;
+document.querySelector('#copy').onclick = async ()=>{
+  const note = notes[edition.value];
+  try { await navigator.clipboard.writeText(note); statusLine.textContent = '已复制本期全文'; }
+  catch { statusLine.textContent = '浏览器未允许复制，可点击「下载本期」保存 Markdown。'; }
+};
+showIssue();
+</script></body></html>

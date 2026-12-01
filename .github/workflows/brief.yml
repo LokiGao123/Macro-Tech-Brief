@@ -1,0 +1,80 @@
+name: Macro & Tech Brief
+on:
+  schedule:
+    - cron: '0 12 * * 1,4'
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 本次操作
+        type: choice
+        options: [publish-existing, generate]
+        default: publish-existing
+
+concurrency:
+  group: macro-brief-pages
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      publish: ${{ steps.window.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - id: window
+        env:
+          START: ${{ vars.BRIEF_START_DATE }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          python - <<'PY'
+          import os
+          from datetime import date, datetime
+          from zoneinfo import ZoneInfo
+          today = datetime.now(ZoneInfo("Asia/Shanghai")).date()
+          active = os.environ["EVENT"] == "workflow_dispatch"
+          if not active and os.environ["START"]:
+              active = 0 <= (today - date.fromisoformat(os.environ["START"])).days < 70
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print("publish=" + str(active).lower(), file=out)
+          PY
+      - if: steps.window.outputs.publish == 'true' && (github.event_name == 'schedule' || inputs.action == 'generate')
+        env:
+          BRIEF_PROVIDER: ${{ vars.BRIEF_PROVIDER }}
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          DEEPSEEK_MODEL: ${{ vars.DEEPSEEK_MODEL }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+        run: python generate.py
+      - if: steps.window.outputs.publish == 'true'
+        run: |
+          python build.py
+          git add issues public
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'Update macro and tech brief'
+            git push
+          fi
+      - if: steps.window.outputs.publish == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+  deploy:
+    needs: prepare
+    if: needs.prepare.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
