@@ -9,8 +9,10 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent
 TOPICS = {
-    "财经": ["货币与利率", "通胀与物价", "财政与债务", "贸易与汇率", "市场与资本", "就业与增长"],
-    "科技": ["AI 与算力", "半导体", "能源与电网", "平台与监管", "生物与医药", "机器人与制造"],
+    "财经": ["货币与利率", "通胀与物价", "财政与债务", "贸易与汇率", "市场与资本",
+             "就业与增长", "消费与零售", "地产与城市"],
+    "科技": ["AI 与算力", "半导体", "平台与监管", "机器人与制造", "能源与电网", "交通与出行",
+             "生物与医药", "太空与深空", "气候与环境", "基础科学与发现", "数码与生活", "网络与安全"],
 }
 DOMAIN_OF = {topic: domain for domain, topics in TOPICS.items() for topic in topics}
 FIELDS = {"fact": "事实", "mechanism": "作用机制", "impact": "影响与条件", "chain": "产业传导", "question": "开放问题"}
@@ -129,7 +131,7 @@ def validate(issue):
     for card in issue["cards"]:
         require_text(card, ("title", "fact", "mechanism", "impact", "chain", "question"))
         if not card.get("concepts"):
-            raise ValueError("缺少经济概念")
+            raise ValueError("缺少概念")
         if not (str(card.get("topic") or "").strip() or str(card.get("category") or "").strip()):
             raise ValueError("缺少领域或主题字段")
         source = card["source"]
@@ -138,12 +140,22 @@ def validate(issue):
         url = urlsplit(source["url"])
         if url.scheme not in ("http", "https") or not url.hostname:
             raise ValueError("无效来源链接")
+    for row in issue.get("also") or []:
+        if not isinstance(row, dict):
+            raise ValueError("其他条目格式错误")
+        link = str((row.get("source") or {}).get("url") or "").strip()
+        if link:
+            part = urlsplit(link)
+            if part.scheme not in ("http", "https") or not part.hostname:
+                raise ValueError("无效的其他条目链接")
 
 
 def markdown(issue, glossary):
     lines = [f"# {issue['title']}", f"{issue['date']} · {issue['edition']}", issue["intro"]]
     for card in issue["cards"]:
         lines.append("## " + card["title"])
+        if str(card.get("hook") or "").strip():
+            lines.append("*" + str(card["hook"]).strip() + "*")
         meta = " · ".join(x for x in (domain_of(card), str(card.get("topic") or card.get("category"))) if x)
         if meta:
             lines.append("**领域**　" + meta)
@@ -156,7 +168,7 @@ def markdown(issue, glossary):
         concepts = concepts_of(card, glossary)
         if concepts:
             parts = [f"{c['zh']}（{c['en']}）" if c["en"] else c["zh"] for c in concepts]
-            lines.append("**经济概念**　" + " · ".join(parts))
+            lines.append("**概念**　" + " · ".join(parts))
             for c in concepts:
                 if c["def"]:
                     lines.append(f"> {c['zh']}：{c['def']}")
@@ -171,7 +183,42 @@ def markdown(issue, glossary):
         lines.append(f"**{FIELDS['question']}**　{card['question']}")
         s = card["source"]
         lines.append(f"来源　[{s['name']} · {s['title']}]({s['url']})，{s['date']}")
+    also = [row for row in (issue.get("also") or []) if isinstance(row, dict)]
+    if also:
+        lines.append("## 其他值得一瞥")
+        for row in also:
+            title = str(row.get("title") or "").strip()
+            line = str(row.get("line") or "").strip()
+            s = row.get("source") or {}
+            link = f"[{title}]({s['url']})" if title and str(s.get("url") or "").startswith("http") else title
+            if link or line:
+                lines.append(f"- {link}　{line}")
     return "\n\n".join(lines) + "\n"
+
+
+def render_also(issue):
+    """A short strip of items that did not make the four main stories."""
+    e = escape
+    items = []
+    for row in issue.get("also") or []:
+        if not isinstance(row, dict):
+            continue
+        line = str(row.get("line") or "").strip()
+        title = str(row.get("title") or "").strip()
+        if not title and not line:
+            continue
+        source = row.get("source") or {}
+        url = str(source.get("url") or "").strip()
+        name = str(source.get("name") or "").strip()
+        head = (f'<a href="{e(url)}" target="_blank" rel="noopener">{e(title)}</a>'
+                if url.startswith(("http://", "https://")) else f"<b>{e(title)}</b>")
+        meta = f'<em>{e(name)}</em>' if name else ""
+        items.append(f"<li><div>{head}{meta}</div><span>{e(line)}</span></li>")
+    if not items:
+        return ""
+    return ('<section class="also-strip"><h4>其他值得一瞥</h4>'
+            '<p class="also-note">本期正文之外，素材里还有这些值得一提。</p>'
+            f'<ul>{"".join(items)}</ul></section>')
 
 
 def render_card(card, glossary):
@@ -205,7 +252,7 @@ def render_card(card, glossary):
                 f'<b>{e(c["zh"])}</b><i>{e(c["en"])}</i>'
                 f'<span class="tip" role="tooltip">{e(tip)}</span></button>'
             )
-        blocks.append('<section class="concept-block"><h4>经济概念</h4><div class="terms">'
+        blocks.append('<section class="concept-block"><h4>概念</h4><div class="terms">'
                       + "".join(chips) + '<a class="more" href="concepts.html">查看概念库</a></div></section>')
 
     for key in ORDER:
@@ -238,9 +285,11 @@ def render_card(card, glossary):
         f'<span class="dom dom-{e(domain)}">{e(domain)}</span>' if domain else "",
         f'<span class="topic">{e(topic)}</span>' if topic else "",
     ])
+    hook = str(card.get("hook") or "").strip()
+    hook_html = f'<p class="hook">{e(hook)}</p>' if hook else ""
     return (f'<article data-domain="{e(domain)}" data-topic="{e(topic)}">'
             f'<div class="body"><p class="kicker">{badges}</p><h3>{e(card["title"])}</h3>'
-            f'<p class="fact">{e(card["fact"])}</p>{"".join(blocks)}</div>{source}</article>')
+            f'{hook_html}<p class="fact">{e(card["fact"])}</p>{"".join(blocks)}</div>{source}</article>')
 
 
 def render_concepts_page(glossary, seen):
@@ -268,10 +317,10 @@ def render_concepts_page(glossary, seen):
     total = len(glossary)
     return f"""<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>经济概念库 · 宏观与科技简报</title><link rel="stylesheet" href="assets/site.css"></head><body>
+<title>概念库 · 宏观与科技简报</title><link rel="stylesheet" href="assets/site.css"></head><body>
 <div class="mast"><div><h1>宏观与科技简报</h1><span class="brand" lang="en">Macro &amp; Tech Brief</span></div>
 <div class="mast-actions"><a class="ghost" href="index.html">返回首页</a></div></div>
-<main><header class="library-head"><small>共 {total} 个概念</small><h2>经济概念库</h2>
+<main><header class="library-head"><small>共 {total} 个概念</small><h2>概念库</h2>
 <p>简报里出现的每个概念都在这里给出定义。把鼠标放在正文的概念标签上可以看简释，点开可以看完整释义和相关概念。</p>
 <input type="search" id="q" placeholder="搜索概念、英文名或释义里的关键词" aria-label="搜索概念"></header>
 <p id="hint" role="status"></p>
@@ -323,11 +372,13 @@ def build():
         for card in issue["cards"]:
             counts[domain_of(card)] = counts.get(domain_of(card), 0) + 1
         mix = " · ".join(f"{k} {v} 篇" for k, v in counts.items() if k)
+        also_html = render_also(issue)
+        extra = f'　·　另附 {len(issue["also"])} 条' if also_html else ""
         hidden = " hidden" if panels else ""
         panels.append(
             f'<div class="issue" id="d{day}"{hidden}><header><small>{escape(issue["edition"])}　/　{day}'
-            f'　·　{len(issue["cards"])} 篇　·　{mix}</small><h2>{escape(issue["title"])}</h2>'
-            f'<p>{escape(issue["intro"])}</p></header>{cards}</div>')
+            f'　·　{len(issue["cards"])} 篇　·　{mix}{extra}</small><h2>{escape(issue["title"])}</h2>'
+            f'<p>{escape(issue["intro"])}</p></header>{cards}{also_html}</div>')
         notes[day] = markdown(issue, glossary)
 
     (ROOT / "glossary.json").write_text(json.dumps(glossary, ensure_ascii=False, indent=2) + "\n")

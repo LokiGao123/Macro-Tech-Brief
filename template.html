@@ -95,6 +95,8 @@ function paint() {
   }
   const scope = [domainFilter || '全部领域', topicSel.value || '全部主题'].join(' · ');
   say(`${scope}　显示 ${shown} / ${cards.length} 篇`);
+  const filtered = Boolean(domainFilter || topicSel.value);
+  for (const strip of document.querySelectorAll('#d' + day + ' .also-strip')) strip.hidden = filtered;
   document.querySelector('#download').href = 'notes/' + day + '.md';
 }
 
