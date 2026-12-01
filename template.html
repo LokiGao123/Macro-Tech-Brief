@@ -1,28 +1,270 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>宏观与科技简报 · Macro &amp; Tech Brief</title>
-<style>
-:root{color-scheme:light;--ink:#102f32;--teal:#07665e;--line:#cbd8d4}*{box-sizing:border-box}body{margin:0;background:#fbfcf9;color:var(--ink);font:1rem/1.8 "PingFang SC","Microsoft YaHei",sans-serif}main,.mast>div{max-width:1120px;margin:auto;padding:0 clamp(18px,5vw,64px)}.mast{border-top:6px solid var(--teal);border-bottom:1px solid var(--line)}.mast>div,nav,.tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.mast h1{font:700 1.4rem/1.45 "Songti SC",serif}.brand{font:italic 1.2rem Georgia,serif;color:var(--teal)}nav{padding:20px 0;border-bottom:1px solid var(--line)}button,select,.download{border:1px solid #98afa8;border-radius:4px;padding:7px 11px;background:transparent;color:var(--ink);font:inherit;font-size:.9rem;cursor:pointer}.download{text-decoration:none}button{background:var(--ink);color:white}header{padding:clamp(32px,6vw,70px) 0 36px;border-bottom:3px solid var(--ink)}small,time{font:.85rem/1.65 system-ui;color:var(--teal)}h2,h3{font-family:"Songti SC","Noto Serif CJK SC",serif;text-wrap:balance}h2{font-size:clamp(2.1rem,5vw,3.9rem);line-height:1.24;margin:16px 0;letter-spacing:-.04em}header p{max-width:42em;font-size:1.12rem;color:#47605e}article{display:grid;grid-template-columns:minmax(0,2fr) minmax(210px,1fr);gap:clamp(24px,5vw,60px);padding:34px 0 48px;border-bottom:1px solid var(--line)}h3{font-size:1.75rem;line-height:1.45;margin:7px 0}p{margin:8px 0}h4{margin:0;font-size:.94rem;color:var(--teal)}section{margin-top:22px}.fact{font-size:1.08rem}aside{align-self:start;background:#eaf2ee;border-top:3px solid var(--teal);padding:22px;display:grid;gap:6px}a{color:var(--teal);text-underline-offset:3px}figure{margin:18px 0 0;padding-top:18px;border-top:1px solid #bbcec6}figcaption{font-weight:650}.row{display:grid;grid-template-columns:1fr auto;margin-top:15px;font-size:.88rem}.row meter{grid-column:1/-1;width:100%;height:14px;accent-color:var(--teal)}[hidden]{display:none!important}footer{padding:24px 0;color:#47605e;font-size:.85rem}#status:empty{display:none}@media(max-width:700px){article{grid-template-columns:1fr}.mast .brand{font-size:1rem}.tools{justify-content:flex-start}header{padding-top:30px}}
-</style></head><body><div class="mast"><div><h1>宏观与科技简报</h1><span class="brand" lang="en">Macro &amp; Tech Brief</span></div></div><main>
-<nav aria-label="简报工具"><label>期刊 <select id="edition">@@OPTIONS@@</select></label><div class="tools"><select aria-label="按主题筛选" id="category"></select><button type="button" id="copy">复制本期 Markdown</button><a class="download" id="download" download>下载本期</a></div></nav><p id="status" role="status"></p>@@PANELS@@<footer>宏观与科技简报 · Macro &amp; Tech Brief</footer></main>
-<script type="application/json" id="notes">@@NOTES@@</script><script>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>宏观与科技简报 · Macro &amp; Tech Brief</title>
+<meta name="description" content="每期四条线索，把宏观财经与前沿科技的因果讲清楚。">
+<link rel="stylesheet" href="assets/site.css">
+</head><body>
+<div class="mast"><div>
+  <div><h1>宏观与科技简报</h1><span class="brand" lang="en">Macro &amp; Tech Brief</span></div>
+  <div class="mast-actions">
+    <a class="ghost" href="concepts.html">概念库 · <span id="ccount">@@CONCEPT_COUNT@@</span></a>
+    <button type="button" class="primary" id="refresh">更新一期</button>
+  </div>
+</div></div>
+<main>
+<nav class="toolbar" aria-label="简报工具"><div>
+  <label>期刊 <select id="edition">@@OPTIONS@@</select></label>
+  <div class="domain-tabs" role="group" aria-label="按领域筛选">
+    <button type="button" data-domain="" aria-pressed="true">全部</button>
+    <button type="button" data-domain="财经" aria-pressed="false">财经</button>
+    <button type="button" data-domain="科技" aria-pressed="false">科技</button>
+  </div>
+  <label>主题 <select id="topic"><option value="">全部主题</option></select></label>
+  <div class="tools">
+    <button type="button" id="copy">复制本期 Markdown</button>
+    <a class="download" id="download" download>下载本期</a>
+  </div>
+</div></nav>
+<p id="status" role="status"></p>
+@@PANELS@@
+<footer>宏观与科技简报 · Macro &amp; Tech Brief　|　每期由公开信源自动生成，数字与推断请回看原文核实</footer>
+</main>
+
+<aside id="drawer" data-open="false" aria-label="概念释义" aria-live="polite"></aside>
+
+<dialog id="refresh-dialog">
+  <form method="dialog">
+    <h3>触发一次重新生成</h3>
+    <p>页面是静态站点，更新要靠 GitHub Actions 跑一次生成任务。为了不让别人也能触发你的账户额度，需要一个只存在于你自己浏览器里的访问令牌。</p>
+    <ol>
+      <li>打开 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">细粒度令牌页面</a></li>
+      <li>Repository access 只选 <code>Macro-Tech-Brief</code></li>
+      <li>Permissions → Repository permissions → <code>Actions</code> 选 <strong>Read and write</strong></li>
+      <li>生成后粘贴到下面，只保存在本机 localStorage</li>
+    </ol>
+    <input type="password" id="token-input" placeholder="github_pat_..." autocomplete="off" spellcheck="false">
+    <p class="dialog-note">令牌只写入本浏览器，不上传、不进仓库。随时可以在 GitHub 上吊销。</p>
+    <div class="dialog-foot">
+      <button type="button" class="ghost" id="token-clear">清除已存令牌</button>
+      <button type="button" class="ghost" id="dialog-cancel">取消</button>
+      <button type="button" class="primary" id="dialog-run">保存并更新</button>
+    </div>
+  </form>
+</dialog>
+
+<script type="application/json" id="notes">@@NOTES@@</script>
+<script type="application/json" id="glossary">@@GLOSSARY@@</script>
+<script type="application/json" id="topics">@@TOPICS@@</script>
+<script>
 const notes = JSON.parse(document.querySelector('#notes').textContent);
-const edition = document.querySelector('#edition'), category = document.querySelector('#category'), statusLine = document.querySelector('#status');
-function showIssue(){
+const glossary = JSON.parse(document.querySelector('#glossary').textContent);
+const topics = JSON.parse(document.querySelector('#topics').textContent);
+const REPO = 'LokiGao123/Macro-Tech-Brief';
+const WORKFLOW = 'brief.yml';
+const TOKEN_KEY = 'brief_github_token';
+const MUTE_KEY = 'brief_muted';
+
+const edition = document.querySelector('#edition');
+const topicSel = document.querySelector('#topic');
+const statusLine = document.querySelector('#status');
+const drawer = document.querySelector('#drawer');
+const refreshBtn = document.querySelector('#refresh');
+let domainFilter = '';
+
+const say = text => { statusLine.textContent = text; };
+const cardsOf = day => [...document.querySelectorAll('#d' + day + ' article')];
+
+function paint() {
   const day = edition.value;
-  for(const panel of document.querySelectorAll('.issue')) panel.hidden = panel.id !== 'd'+day;
-  const cards = [...document.querySelectorAll('#d'+day+' article')];
-  category.replaceChildren(new Option('全部主题',''));
-  for(const name of new Set(cards.map(c=>c.dataset.category))) category.add(new Option(name,name));
-  category.onchange = ()=>cards.forEach(c=>c.hidden = !!category.value && c.dataset.category !== category.value);
-  category.onchange();
-  document.querySelector('#download').href = 'notes/'+day+'.md';
-  statusLine.textContent = '';
+  for (const panel of document.querySelectorAll('.issue')) panel.hidden = panel.id !== 'd' + day;
+  const cards = cardsOf(day);
+
+  const pool = domainFilter ? cards.filter(c => c.dataset.domain === domainFilter) : cards;
+  const names = [...new Set(pool.map(c => c.dataset.topic).filter(Boolean))];
+  const keep = topicSel.value;
+  topicSel.replaceChildren(new Option('全部主题', ''));
+  for (const name of names) topicSel.add(new Option(name, name));
+  topicSel.value = names.includes(keep) ? keep : '';
+
+  let shown = 0;
+  for (const card of cards) {
+    const hit = (!domainFilter || card.dataset.domain === domainFilter)
+      && (!topicSel.value || card.dataset.topic === topicSel.value);
+    card.hidden = !hit;
+    if (hit) shown++;
+  }
+  const scope = [domainFilter || '全部领域', topicSel.value || '全部主题'].join(' · ');
+  say(`${scope}　显示 ${shown} / ${cards.length} 篇`);
+  document.querySelector('#download').href = 'notes/' + day + '.md';
 }
-edition.onchange = showIssue;
-document.querySelector('#copy').onclick = async ()=>{
-  const note = notes[edition.value];
-  try { await navigator.clipboard.writeText(note); statusLine.textContent = '已复制本期全文'; }
-  catch { statusLine.textContent = '浏览器未允许复制，可点击「下载本期」保存 Markdown。'; }
+
+edition.onchange = paint;
+topicSel.onchange = paint;
+for (const tab of document.querySelectorAll('.domain-tabs button')) {
+  tab.onclick = () => {
+    domainFilter = tab.dataset.domain;
+    for (const other of document.querySelectorAll('.domain-tabs button')) {
+      other.setAttribute('aria-pressed', String(other === tab));
+    }
+    paint();
+  };
+}
+document.querySelector('#copy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(notes[edition.value]);
+    say('已复制本期全文');
+  } catch {
+    say('浏览器未允许复制，可点击「下载本期」保存 Markdown。');
+  }
 };
-showIssue();
-</script></body></html>
+
+/* ---------- concept drawer ---------- */
+function appearances(term) {
+  const out = [];
+  for (const card of document.querySelectorAll('article')) {
+    if (!card.querySelector('[data-term="' + CSS.escape(term) + '"]')) continue;
+    out.push({
+      date: card.closest('.issue').id.slice(1),
+      title: card.querySelector('h3').textContent.trim()
+    });
+  }
+  return out;
+}
+
+function openConcept(term) {
+  const item = glossary[term] || {};
+  const related = (item.related || []).filter(name => glossary[name]);
+  const uses = appearances(term);
+  drawer.innerHTML = [
+    '<button type="button" class="ghost close" id="drawer-close">关闭</button>',
+    '<h3>' + term + '</h3>',
+    '<span class="en">' + (item.en || '') + '</span>',
+    '<p>' + (item.def || '概念库暂未收录这个词的释义。') + '</p>',
+    related.length ? '<dt>相关概念</dt><dd class="rel-chips">' +
+      related.map(name => '<button type="button" data-term="' + name + '">' + name + '</button>').join('') +
+      '</dd>' : '',
+    uses.length ? '<dt>出现在</dt><dd>' + uses.map(u =>
+      '<a href="?issue=' + u.date + '">' + u.date + ' · ' + u.title + '</a>').join('<br>') + '</dd>' : '',
+    '<dt>更多</dt><dd><a href="concepts.html#c-' + encodeURIComponent(term) + '">在概念库里查看</a></dd>'
+  ].join('');
+  drawer.dataset.open = 'true';
+  document.querySelector('#drawer-close').onclick = () => { drawer.dataset.open = 'false'; };
+  for (const chip of drawer.querySelectorAll('.rel-chips button')) {
+    chip.onclick = () => openConcept(chip.dataset.term);
+  }
+}
+document.addEventListener('click', ev => {
+  const term = ev.target.closest('.term');
+  if (term) { openConcept(term.dataset.term); return; }
+  if (drawer.dataset.open === 'true' && !ev.target.closest('#drawer')) drawer.dataset.open = 'false';
+});
+document.addEventListener('keydown', ev => {
+  if (ev.key === 'Escape') drawer.dataset.open = 'false';
+});
+
+/* ---------- mute list ---------- */
+const muted = new Set(JSON.parse(localStorage.getItem(MUTE_KEY) || '[]'));
+function syncMuted() {
+  for (const btn of document.querySelectorAll('.mute')) {
+    const on = muted.has(btn.dataset.url);
+    btn.setAttribute('aria-pressed', String(on));
+    btn.textContent = on ? '已标记不感兴趣' : '不感兴趣';
+  }
+}
+document.addEventListener('click', ev => {
+  const btn = ev.target.closest('.mute');
+  if (!btn) return;
+  const url = btn.dataset.url;
+  if (muted.has(url)) muted.delete(url); else muted.add(url);
+  localStorage.setItem(MUTE_KEY, JSON.stringify([...muted]));
+  syncMuted();
+  say(muted.size ? `已记下 ${muted.size} 条不感兴趣的素材，下次更新会避开。` : '已清空不感兴趣列表。');
+});
+
+/* ---------- refresh ---------- */
+const dialog = document.querySelector('#refresh-dialog');
+const tokenInput = document.querySelector('#token-input');
+
+async function waitRun(token, since) {
+  const deadline = Date.now() + 8 * 60 * 1000;
+  let run = null;
+  while (Date.now() < deadline) {
+    await new Promise(done => setTimeout(done, 6000));
+    const res = await fetch(`https://api.github.com/repos/${REPO}/actions/runs?per_page=5`, {
+      headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json' }
+    });
+    if (!res.ok) throw new Error(`${res.status} 无法读取运行状态`);
+    const data = await res.json();
+    run = (data.workflow_runs || []).find(item => item.path.endsWith(WORKFLOW) && item.created_at >= since);
+    if (!run) continue;
+    say(`正在生成…（${run.status === 'queued' ? '排队中' : '运行中'}）`);
+    if (run.status === 'completed') return run;
+  }
+  throw new Error('等待超时，请到 Actions 页面查看');
+}
+
+async function startRefresh(token) {
+  refreshBtn.disabled = true;
+  refreshBtn.textContent = '更新中…';
+  const since = new Date(Date.now() - 90 * 1000).toISOString().replace(/\.\d+Z$/, 'Z');
+  try {
+    say('正在提交生成任务…');
+    const res = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/${WORKFLOW}/dispatches`, {
+      method: 'POST',
+      headers: {
+        Authorization: 'Bearer ' + token,
+        Accept: 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ ref: 'main', inputs: { action: 'generate', exclude: [...muted].join('\n') } })
+    });
+    if (!res.ok) {
+      const hint = res.status === 401 ? '令牌无效或已过期'
+        : res.status === 403 ? '令牌缺少 Actions 读写权限'
+        : res.status === 404 ? '找不到仓库或工作流，确认令牌勾选了该仓库'
+        : '提交失败';
+      throw new Error(`${res.status} ${hint}`);
+    }
+    say('已提交，正在生成（通常 1–3 分钟，完成后页面会自动刷新）…');
+    const run = await waitRun(token, since);
+    if (run.conclusion === 'success') {
+      say('生成完成，正在加载新一期…');
+      location.replace('index.html?v=' + Date.now());
+    } else {
+      throw new Error('本次运行未成功（' + run.conclusion + '），详情见 ' + run.html_url);
+    }
+  } catch (err) {
+    say('更新失败：' + err.message);
+  } finally {
+    refreshBtn.disabled = false;
+    refreshBtn.textContent = '更新一期';
+  }
+}
+
+refreshBtn.onclick = () => {
+  const token = localStorage.getItem(TOKEN_KEY);
+  if (token) { startRefresh(token); return; }
+  tokenInput.value = '';
+  dialog.showModal();
+};
+document.querySelector('#dialog-cancel').onclick = () => dialog.close();
+document.querySelector('#dialog-run').onclick = () => {
+  const token = tokenInput.value.trim();
+  if (!token) { tokenInput.focus(); return; }
+  localStorage.setItem(TOKEN_KEY, token);
+  dialog.close();
+  startRefresh(token);
+};
+document.querySelector('#token-clear').onclick = () => {
+  localStorage.removeItem(TOKEN_KEY);
+  say('已清除本机保存的令牌。');
+  dialog.close();
+};
+
+/* ---------- boot ---------- */
+const wanted = new URLSearchParams(location.search).get('issue');
+if (wanted && notes[wanted]) edition.value = wanted;
+syncMuted();
+paint();
+</script>
+</body></html>
