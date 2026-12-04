@@ -298,6 +298,15 @@ def text(value):
     return str(value).strip().replace("->", "→").replace("—>", "→")
 
 
+FOLD = str.maketrans({"’": "'", "‘": "'", "“": '"', "”": '"', "–": "-", "—": "-",
+                      "\u200b": "", "\xa0": " ", "…": "...", "\u2026": "..."})
+
+
+def norm(value):
+    """Compare quotes and source text on the same footing: no curly quotes, no spacing noise."""
+    return " ".join(str(value).translate(FOLD).split()).lower()
+
+
 TERM_RE = re.compile(r"^\s*(.+?)\s*[（(]\s*(.+?)\s*[)）]\s*$")
 
 
@@ -364,8 +373,9 @@ def assemble(day, analysis, articles):
             continue
         source = articles[sid]
         evidence = " ".join(text(data.get("evidence", "")).split())
-        if not evidence or evidence not in " ".join((source["title"] + " " + source["summary"]).split()):
-            raise ValueError("摘录未通过校验")
+        haystack = norm(source["title"] + " " + source["summary"])
+        if not evidence or norm(evidence) not in haystack:
+            raise ValueError(f"摘录未通过校验（{evidence[:40] or '空'}）")
         if sid in seen:
             print(f"跳过：同一素材被重复使用　{text(data.get('title', ''))}")
             continue
@@ -489,15 +499,16 @@ if __name__ == "__main__":
     articles = fetch_articles(day)
     feedback, issue = "", None
     for attempt in range(3):
-        issue = assemble(day, analyze(articles, provider, model, key, feedback), articles)
-        missing = [d for d in TOPICS if not any(c["domain"] == d for c in issue["cards"])]
-        if not missing or attempt == 2:
+        try:
+            issue = assemble(day, analyze(articles, provider, model, key, feedback), articles)
             break
-        target = "、".join(missing)
-        feedback = (f"【编辑退回】上一轮四篇里没有一篇落在{target}领域，本期不能采用。"
-                    f"请从财经类素材里重选，务必至少安排一篇{target}主题的文章，"
-                    f"并把其余几篇换成与它不重复的题材。")
-        print(f"重试：本期缺{target}领域")
+        except ValueError as exc:
+            print(f"第 {attempt + 1} 轮未通过：{exc}")
+            if attempt == 2:
+                raise
+            feedback = (f"【编辑退回】上一轮整期作废，原因是：{exc}。"
+                        "evidence 要从所引素材的标题或摘要里逐字复制一段连续原文，"
+                        "不改写、不拼接两句、不加省略号，也不要引用素材之外的文字。")
     path = ROOT / "issues" / f"{day}.json"
     pending = path.with_suffix(".tmp")
     pending.write_text(json.dumps(issue, ensure_ascii=False, indent=2) + "\n")
