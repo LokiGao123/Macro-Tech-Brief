@@ -45,7 +45,7 @@ PROMPT = f"""你是面向公众的中文编辑，主持一份宏观、科技与�
 2. 下面这些题材默认只进 also，不进正文：公司内斗与人事变动、融资轮次与估值、财报与股价、模型跑分与基准测试、监管表态与听证会、行业报告摘要、政策文本的措辞变化。唯一例外是它已经产生了普通人能摸到的后果——账单变了、裁员了、涨价了、下架了、断供了。
 3. 报道多不等于重要。若候选里三成以上在讲同一个人、同一家公司或同一场听证会，说明当天议程被它垄断：整期只取一条，其余名额必须留给与它毫无关系的题材。不要因为「今天人人都在写」就优先它，恰恰相反。
 4. 不要为凑领域降标准。四篇尽量落在不同领域，但某个领域当天没有够格的素材时，换一个领域，而不是拿一条行业内部新闻充数。财经与科技不必各占几篇，全期四篇都落在科技也完全可以。
-5. 四篇彼此拉开距离，不要绕着同一条产业链转。读者翻到第二篇时应当感觉换了话题：不要两篇都讲同一家公司的生意，不要两篇都是同一次灾害的不同侧面。
+5. 四篇彼此拉开距离，不要绕着同一条产业链转。四张卡的 topic 必须互不相同，这是格式硬要求；事件本身也不能属于同一条线：不要两篇都讲同一家公司的生意，不要两篇都是同一次灾害的不同侧面。读者翻到第二篇时应当感觉换了话题，而不是换了个样本。
 6. 「{AI_TOPIC}」整期最多一篇，且必须是普通人有体感的角度（工作被改掉、账单变贵、隐私、孩子上学），不是芯片出口管制和国会听证。
 
 二、趣味
@@ -417,11 +417,11 @@ def assemble(day, analysis, articles):
             continue
         if can_take(card, source, True):
             take(card, source)
-    # B. still short: allow a repeated topic rather than ship a thin issue.
+    # B. still short: never repeat a topic. Three good stories beat four with a twin.
     for card, source in prepared:
         if len(chosen) >= 4:
             break
-        if not picked(card) and domain_used.get(card["domain"], 0) < 3 and can_take(card, source, False):
+        if not picked(card) and can_take(card, source, True):
             take(card, source)
 
     order = {id(card): i for i, (card, _) in enumerate(prepared)}
