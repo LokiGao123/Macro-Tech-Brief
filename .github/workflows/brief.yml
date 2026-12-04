@@ -2,6 +2,7 @@ name: Macro & Tech Brief
 on:
   schedule:
     - cron: '0 12 * * 1,4'
+    - cron: '0 15 * * 1,4'
   workflow_dispatch:
     inputs:
       action:
@@ -34,7 +35,7 @@ jobs:
           python-version: '3.12'
       - id: window
         env:
-          START: ${{ vars.BRIEF_START_DATE }}
+          START: ${{ vars.BRIEF_START_DATE || '2026-12-01' }}
           EVENT: ${{ github.event_name }}
         run: |
           python - <<'PY'
@@ -52,6 +53,7 @@ jobs:
         env:
           BRIEF_PROVIDER: ${{ vars.BRIEF_PROVIDER }}
           BRIEF_EXCLUDE: ${{ inputs.exclude }}
+          BRIEF_SKIP_EXISTING: ${{ github.event_name == 'schedule' && '1' || '' }}
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
           DEEPSEEK_MODEL: ${{ vars.DEEPSEEK_MODEL }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}

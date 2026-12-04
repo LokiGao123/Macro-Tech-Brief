@@ -430,6 +430,11 @@ if __name__ == "__main__":
         names = sorted({a["name"] for a in articles.values()})
         print(f"可用素材 {len(articles)} 条，来源 {len(names)} 个：{'、'.join(names)}")
         raise SystemExit(0)
+    path = ROOT / "issues" / f"{day}.json"
+    if os.environ.get("BRIEF_SKIP_EXISTING") == "1" and path.exists() and "--force" not in sys.argv:
+        print(f"{day} 的期刊已存在，本次为补跑，跳过生成")
+        build()
+        raise SystemExit(0)
     provider, model, key = credentials()
     articles = fetch_articles(day)
     feedback, issue = "", None
